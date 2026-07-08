@@ -12,6 +12,7 @@ const state = {
   maxXp: 160,
   progress: 0,
   dream: null,
+  firstPiece: null,
   reasons: [],
   time: null,
   experience: null,
@@ -21,6 +22,7 @@ const state = {
 const screens = {
   s1:      document.getElementById('screen1'),
   s2:      document.getElementById('screen2'),
+  s2b:     document.getElementById('screen2b'),
   s3:      document.getElementById('screen3'),
   s4:      document.getElementById('screen4'),
   s5:      document.getElementById('screen5'),
@@ -182,7 +184,8 @@ document.querySelectorAll('#dreamCards .choice-card').forEach(card => {
 });
 
 document.getElementById('btnContinue2').addEventListener('click', () => {
-  goTo(screens.s3);
+  renderPieceOptions();
+  goTo(screens.s2b);
 });
 
 // ─── SCREEN 3 — REASONS ──────────────────────────────────────────────────────
@@ -200,7 +203,7 @@ document.querySelectorAll('#reasonCards .choice-card').forEach(card => {
     if (state.reasons.length > 0) {
       if (btn.classList.contains('hidden')) {
         addXP(20);
-        setProgress(40);
+        setProgress(50);
         showAchievement('🏅 Objetivo Definido');
       }
       btn.classList.remove('hidden');
@@ -222,7 +225,7 @@ document.querySelectorAll('.time-btn').forEach(btn => {
     state.time = btn.dataset.val;
 
     addXP(20);
-    setProgress(60);
+    setProgress(65);
 
     const fb = document.getElementById('feedbackTime');
     fb.classList.remove('hidden');
@@ -287,6 +290,63 @@ function startLoading() {
     }
   }, 350);
 }
+
+// ─── SCREEN 2B — FIRST PIECE CHOICE ───────────────────────────────────────────
+const pieceData = {
+  bolsas:     { folder: 'bolsas',     prefix: 'bolsa' },
+  amigurumis: { folder: 'amiguru',    prefix: 'amiguru' },
+  flores:     { folder: 'flores',     prefix: 'flor' },
+  decoracao:  { folder: 'decoração',  prefix: 'decoracao' },
+  infantil:   { folder: 'infantil',   prefix: 'infantil' },
+};
+
+const pieceTitles = {
+  bolsas:     'Qual bolsa você quer fazer primeiro?',
+  amigurumis: 'Qual amigurumi você quer fazer primeiro?',
+  flores:     'Qual flor você quer fazer primeiro?',
+  decoracao:  'Qual peça de decoração você quer fazer primeiro?',
+  infantil:   'Qual peça infantil você quer fazer primeiro?',
+};
+
+function renderPieceOptions() {
+  const grid = document.getElementById('pieceGrid');
+  const title = document.getElementById('pieceTitle');
+  const sub = document.getElementById('pieceSub');
+  const data = pieceData[state.dream];
+
+  title.textContent = pieceTitles[state.dream] || 'Qual será sua primeira peça?';
+  sub.textContent = 'Escolha o modelo que mais te inspirou';
+
+  grid.innerHTML = '';
+  if (!data) return;
+
+  for (let i = 1; i <= 4; i++) {
+    const card = document.createElement('div');
+    card.className = 'piece-card';
+    card.dataset.val = i;
+    card.innerHTML = `
+      <img class="piece-img" src="imagens/${data.folder}/${data.prefix}${i}.jfif" alt="Modelo ${i}" />
+      <div class="piece-label">Modelo ${i}</div>
+    `;
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.piece-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.firstPiece = card.dataset.val;
+
+      addXP(10);
+      setProgress(35);
+
+      const btn = document.getElementById('btnContinue2b');
+      btn.classList.remove('hidden');
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    grid.appendChild(card);
+  }
+}
+
+document.getElementById('btnContinue2b').addEventListener('click', () => {
+  goTo(screens.s3);
+});
 
 // ─── SCREEN 6 — PROFILE TAGS ─────────────────────────────────────────────────
 const dreamLabels = {

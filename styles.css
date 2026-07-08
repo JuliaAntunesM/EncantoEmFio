@@ -290,6 +290,45 @@ html, body {
 .card-label { font-size: 13px; font-weight: 700; color: var(--text); }
 .wide-card { grid-column: 1 / -1; }
 
+/* ── PIECE CARDS (Screen 2B) ─────────────── */
+.piece-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+}
+.piece-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(.4,0,.2,1);
+  user-select: none;
+}
+.piece-card:active { transform: scale(0.96); }
+.piece-card.selected {
+  border-color: var(--pink-deep);
+  box-shadow: 0 6px 28px rgba(233,145,187,0.35);
+  transform: scale(1.03);
+}
+.piece-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.piece-label {
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
 /* ── CARDS LIST (Screen 3) ───────────────── */
 .cards-list {
   display: flex; flex-direction: column; gap: 10px;
