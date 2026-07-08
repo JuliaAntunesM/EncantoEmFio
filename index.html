@@ -10,9 +10,13 @@
 </head>
 <body>
 
-  <!-- XP BAR (shown from screen 2 onward) -->
+  <!-- XP HEADER (shown from screen 2 onward) -->
   <div class="xp-header" id="xpHeader">
-    <div class="xp-level">Nível <span id="xpLevel">1</span></div>
+    <div class="xp-avatar">🧶</div>
+    <div class="xp-user">
+      <div class="xp-user-name" id="xpUserName">Artesã</div>
+      <div class="xp-user-level">Nível <span id="xpLevel">1</span></div>
+    </div>
     <div class="xp-bar-wrap">
       <div class="xp-bar-fill" id="xpBarFill"></div>
     </div>
@@ -48,6 +52,10 @@
       <h1 class="s1-title">Bem-vinda à<br/><span class="highlight">Jornada do Crochê</span></h1>
       <p class="s1-sub">Descubra como qualquer pessoa pode aprender crochê do zero, mesmo sem experiência.</p>
       <p class="s1-desc">Você está prestes a iniciar uma pequena jornada interativa.</p>
+      <div class="name-input-wrap">
+        <label for="visitorName">Como podemos te chamar?</label>
+        <input type="text" id="visitorName" placeholder="Seu nome" maxlength="20" />
+      </div>
       <button class="btn-primary pulse-btn" id="btnStart">
         <span>COMEÇAR MISSÃO</span>
         <span class="btn-arrow">→</span>
@@ -205,204 +213,304 @@
     </div>
   </section>
 
-  <!-- LOADING SCREEN (between 5 and 6) -->
+  <!-- LOADING / REVEAL SCREEN (between 5 and 6) -->
   <section class="screen" id="screenLoading">
+    <div class="loading-particles" id="loadingParticles"></div>
     <div class="screen-inner loading-inner">
       <div class="loading-emoji spin-slow">🧶</div>
-      <h2 class="loading-title">Montando sua jornada<br/>personalizada...</h2>
+      <h2 class="loading-title" id="loadingTitle">Montando sua jornada<br/>personalizada...</h2>
+      <div class="loading-steps" id="loadingSteps">
+        <div class="loading-step" data-text="Analisando seu perfil..."></div>
+        <div class="loading-step" data-text="✓ Identificando nível de experiência..."></div>
+        <div class="loading-step" data-text="✓ Calculando sua jornada ideal..."></div>
+        <div class="loading-step" data-text="✓ Preparando recomendações..."></div>
+      </div>
       <div class="loading-bar-wrap">
         <div class="loading-bar-fill" id="loadingBarFill"></div>
       </div>
       <p class="loading-tip" id="loadingTip">Analisando seu perfil...</p>
+      <button class="btn-reveal hidden" id="btnReveal">✨ Revelar Meu Perfil</button>
     </div>
   </section>
 
-  <!-- ========== SCREEN 6 ========== -->
+  <!-- ========== SCREEN 6 — PROFILE ========== -->
   <section class="screen" id="screen6">
+    <div class="screen6-glow"></div>
     <div class="screen-inner screen6-inner">
-      <!-- PROFILE CARD -->
-      <div class="profile-card">
-        <div class="profile-badge">🏅</div>
-        <h3 class="profile-title">Seu Perfil</h3>
-        <p class="profile-text">Você possui um <strong>excelente perfil</strong> para aprender crochê. Com dedicação e um passo de cada vez, você poderá criar peças lindas mesmo começando do zero.</p>
+
+      <!-- PROFILE DISCOVERED HEADER -->
+      <div class="profile-discovered-header">
+        <div class="profile-trophy">�</div>
+        <h2 class="profile-discovered-title">PERFIL DESCOBERTO</h2>
+        <p class="profile-discovered-sub">Parabéns! Você possui um excelente perfil para aprender crochê.</p>
+      </div>
+
+      <!-- PREMIUM PROFILE CARD -->
+      <div class="profile-card premium">
+        <div class="profile-seal">
+          <span class="seal-star">⭐</span>
+          <span class="seal-text">Perfil Aprovado</span>
+        </div>
+        <div class="profile-badge-avatar" id="profileAvatar">🧶</div>
+        <h3 class="profile-title" id="profileName">Artesã</h3>
+        <p class="profile-text">Baseado nas suas respostas, esta será a sua evolução. Com dedicação e um passo de cada vez, você poderá criar peças lindas mesmo começando do zero.</p>
         <div class="profile-tags" id="profileTags"></div>
       </div>
 
-      <!-- EVOLUTION MAP -->
+      <!-- EVOLUTION TIMELINE -->
       <div class="evo-section">
-        <h3 class="evo-title">Sua Jornada de Evolução 🗺️</h3>
-        <div class="evo-map">
-          <div class="evo-step unlocked">
-            <div class="evo-icon">🌱</div>
-            <div class="evo-label">Conhecendo os materiais</div>
+        <h3 class="evo-title">Sua Jornada de Evolução</h3>
+        <div class="evo-timeline" id="evoTimeline">
+          <div class="evo-node unlocked" data-idx="0">
+            <div class="evo-dot"><span>🌱</span></div>
+            <div class="evo-content">
+              <div class="evo-label">Descobrir os Materiais</div>
+            </div>
           </div>
-          <div class="evo-arrow">↓</div>
-          <div class="evo-step unlocked">
-            <div class="evo-icon">🧶</div>
-            <div class="evo-label">Primeiros pontos</div>
+          <div class="evo-node unlocked" data-idx="1">
+            <div class="evo-dot"><span>🧶</span></div>
+            <div class="evo-content">
+              <div class="evo-label">Aprender os Primeiros Pontos</div>
+            </div>
           </div>
-          <div class="evo-arrow">↓</div>
-          <div class="evo-step locked">
-            <div class="evo-icon">🌸</div>
-            <div class="evo-label">Primeira flor</div>
+          <div class="evo-node" data-idx="2">
+            <div class="evo-dot"><span>🌸</span></div>
+            <div class="evo-content">
+              <div class="evo-label">Criar sua Primeira Peça</div>
+            </div>
           </div>
-          <div class="evo-arrow">↓</div>
-          <div class="evo-step locked">
-            <div class="evo-icon">👜</div>
-            <div class="evo-label">Primeira bolsa</div>
+          <div class="evo-node" data-idx="3">
+            <div class="evo-dot"><span>👜</span></div>
+            <div class="evo-content">
+              <div class="evo-label">Desenvolver Projetos Completos</div>
+            </div>
           </div>
-          <div class="evo-arrow">↓</div>
-          <div class="evo-step locked">
-            <div class="evo-icon">🏡</div>
-            <div class="evo-label">Projeto completo</div>
+          <div class="evo-node" data-idx="4">
+            <div class="evo-dot"><span>🏡</span></div>
+            <div class="evo-content">
+              <div class="evo-label">Criar Peças Profissionais</div>
+            </div>
           </div>
-          <div class="evo-arrow">↓</div>
-          <div class="evo-step locked">
-            <div class="evo-icon">⭐</div>
-            <div class="evo-label">Técnicas avançadas</div>
-          </div>
-          <div class="evo-arrow">↓</div>
-          <div class="evo-step bonus-step locked">
-            <div class="evo-icon">🎁</div>
-            <div class="evo-label">BÔNUS: Como vender suas peças</div>
+          <div class="evo-node bonus-node" data-idx="5">
+            <div class="evo-dot"><span>🎁</span></div>
+            <div class="evo-content">
+              <div class="evo-label">Bônus Especial</div>
+              <div class="evo-desc">Como divulgar e vender suas peças caso um dia queira.</div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- MISSIONS -->
       <div class="missions-section">
-        <h3 class="missions-title">Missões 🎮</h3>
-        <div class="missions-list">
-          <div class="mission done">
-            <div class="mission-icon">✔️</div>
-            <div class="mission-info">
-              <div class="mission-name">Escolha do material</div>
-              <div class="mission-status">Concluída</div>
+        <h3 class="missions-title">Missões</h3>
+        <div class="missions-grid" id="missionsGrid">
+          <div class="mission-card done" data-name="Materiais">
+            <div class="mission-img">
+              <div class="mission-icon-big">✔️</div>
             </div>
-            <div class="mission-xp">+20 XP</div>
+            <div class="mission-body">
+              <div class="mission-number">MISSÃO 1</div>
+              <div class="mission-name">Conhecendo os Materiais</div>
+              <div class="mission-meta">
+                <span class="mission-xp">+40 XP</span>
+                <span class="mission-status done">Concluída</span>
+              </div>
+            </div>
           </div>
-          <div class="mission done">
-            <div class="mission-icon">✔️</div>
-            <div class="mission-info">
+          <div class="mission-card done" data-name="Primeiros Pontos">
+            <div class="mission-img">
+              <div class="mission-icon-big">✔️</div>
+            </div>
+            <div class="mission-body">
+              <div class="mission-number">MISSÃO 2</div>
               <div class="mission-name">Primeiros Pontos</div>
-              <div class="mission-status">Concluída</div>
+              <div class="mission-meta">
+                <span class="mission-xp">+40 XP</span>
+                <span class="mission-status done">Concluída</span>
+              </div>
             </div>
-            <div class="mission-xp">+20 XP</div>
           </div>
-          <div class="mission locked-mission" data-name="Primeira Flor">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
+          <div class="mission-card locked" data-name="Primeira Flor">
+            <div class="mission-img shine-pass">
+              <img src="imagens/flores/flor1.jfif" alt="Primeira Flor" />
+              <div class="mission-lock">🔒</div>
+            </div>
+            <div class="mission-body">
+              <div class="mission-number">MISSÃO 3</div>
               <div class="mission-name">Primeira Flor</div>
-              <div class="mission-status">Bloqueada</div>
+              <div class="mission-meta">
+                <span class="mission-xp">+60 XP</span>
+                <span class="mission-reward">🏅 Medalha Artesã</span>
+              </div>
             </div>
           </div>
-          <div class="mission locked-mission" data-name="Primeira Bolsa">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
+          <div class="mission-card locked" data-name="Primeira Bolsa">
+            <div class="mission-img shine-pass">
+              <img src="imagens/bolsas/bolsa1.jfif" alt="Primeira Bolsa" />
+              <div class="mission-lock">🔒</div>
+            </div>
+            <div class="mission-body">
+              <div class="mission-number">MISSÃO 4</div>
               <div class="mission-name">Primeira Bolsa</div>
-              <div class="mission-status">Bloqueada</div>
+              <div class="mission-meta">
+                <span class="mission-xp">+80 XP</span>
+                <span class="mission-reward">🏅 Especialista</span>
+              </div>
             </div>
           </div>
-          <div class="mission locked-mission" data-name="Acabamentos">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
-              <div class="mission-name">Acabamentos</div>
-              <div class="mission-status">Bloqueada</div>
+          <div class="mission-card locked" data-name="Projeto Completo">
+            <div class="mission-img partial-blur">
+              <img src="imagens/decoração/decoracao1.jfif" alt="Projeto Completo" />
+              <div class="mission-lock">🔒</div>
             </div>
-          </div>
-          <div class="mission locked-mission" data-name="Projetos Completos">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
-              <div class="mission-name">Projetos Completos</div>
-              <div class="mission-status">Bloqueada</div>
-            </div>
-          </div>
-          <div class="mission locked-mission" data-name="Certificado">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
-              <div class="mission-name">Certificado</div>
-              <div class="mission-status">Bloqueada</div>
-            </div>
-          </div>
-          <div class="mission locked-mission" data-name="Comunidade">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
-              <div class="mission-name">Comunidade</div>
-              <div class="mission-status">Bloqueada</div>
-            </div>
-          </div>
-          <div class="mission locked-mission bonus-mission" data-name="Bônus: Renda Extra">
-            <div class="mission-icon">🔒</div>
-            <div class="mission-info">
-              <div class="mission-name">🎁 Bônus: Renda Extra</div>
-              <div class="mission-status">Bloqueada</div>
+            <div class="mission-body">
+              <div class="mission-number">MISSÃO 5</div>
+              <div class="mission-name">Projeto Completo</div>
+              <div class="mission-meta">
+                <span class="mission-xp">+100 XP</span>
+                <span class="mission-reward">🏅 Mestre</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ACHIEVEMENTS -->
+      <!-- ACHIEVEMENTS SHOWCASE -->
       <div class="achievements-section">
-        <h3 class="achievements-title">Conquistas 🏆</h3>
+        <h3 class="achievements-title">Conquistas</h3>
         <div class="achievements-grid" id="achievementsGrid">
-          <div class="achievement-badge earned">
+          <div class="achievement-badge earned" data-name="Primeira Escolha">
             <div class="badge-icon">🏅</div>
             <div class="badge-name">Primeira Escolha</div>
           </div>
-          <div class="achievement-badge earned">
-            <div class="badge-icon">🏅</div>
-            <div class="badge-name">Objetivo Definido</div>
-          </div>
-          <div class="achievement-badge earned">
+          <div class="achievement-badge earned" data-name="Perfil Descoberto">
             <div class="badge-icon">🏅</div>
             <div class="badge-name">Perfil Descoberto</div>
           </div>
-          <div class="achievement-badge locked-badge">
+          <div class="achievement-badge earned" data-name="Jornada Iniciada">
+            <div class="badge-icon">🚀</div>
+            <div class="badge-name">Jornada Iniciada</div>
+          </div>
+          <div class="achievement-badge earned" data-name="Exploradora">
+            <div class="badge-icon">�</div>
+            <div class="badge-name">Exploradora</div>
+          </div>
+          <div class="achievement-badge locked" data-name="Mestre do Crochê">
             <div class="badge-icon">🔒</div>
-            <div class="badge-name">Próxima Nível</div>
+            <div class="badge-name">Mestre do Crochê</div>
+          </div>
+          <div class="achievement-badge locked" data-name="Rainha dos Pontos">
+            <div class="badge-icon">🔒</div>
+            <div class="badge-name">Rainha dos Pontos</div>
+          </div>
+          <div class="achievement-badge locked" data-name="Coleção Completa">
+            <div class="badge-icon">🔒</div>
+            <div class="badge-name">Coleção Completa</div>
+          </div>
+          <div class="achievement-badge locked" data-name="Empreendedora">
+            <div class="badge-icon">🔒</div>
+            <div class="badge-name">Empreendedora</div>
           </div>
         </div>
       </div>
 
-      <button class="btn-primary btn-big" id="btnToFinal">Ver meu Resultado Final 🎉</button>
+      <!-- SURPRISE GIFT -->
+      <div class="gift-section" id="giftSection">
+        <div class="gift-box" id="giftBox">
+          <div class="gift-lid" id="giftLid">🎁</div>
+          <div class="gift-body">🎀</div>
+        </div>
+        <p class="gift-text">Você ganhou um presente por concluir sua jornada inicial.</p>
+        <button class="btn-secondary" id="btnOpenGift">Abrir Presente</button>
+        <div class="gift-reward hidden" id="giftReward">
+          <div class="reward-card">
+            <div class="reward-emoji">🎁</div>
+            <div class="reward-title">BÔNUS DESBLOQUEADO</div>
+            <div class="reward-name">Checklist de Materiais Essenciais</div>
+            <div class="reward-seal">✓ Adicionado à sua conta</div>
+            <p class="reward-hint">Ainda existem outros bônus esperando por você...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIZE WHEEL -->
+      <div class="wheel-section" id="wheelSection">
+        <h3 class="wheel-title">Roda da Sorte 🎡</h3>
+        <p class="wheel-sub">Por concluir sua jornada, você ganhou 1 giro!</p>
+        <div class="wheel-wrap">
+          <div class="wheel" id="prizeWheel">
+            <div class="wheel-slice slice-1"><span>🎁 Aula Bônus</span></div>
+            <div class="wheel-slice slice-2"><span>🎁 Molde Exclusivo</span></div>
+            <div class="wheel-slice slice-3"><span>🎁 Comunidade VIP</span></div>
+            <div class="wheel-slice slice-4"><span>🎁 Checklist Premium</span></div>
+            <div class="wheel-slice slice-5"><span>🎁 Desconto Especial</span></div>
+            <div class="wheel-slice slice-6"><span>� Aula Bônus</span></div>
+          </div>
+          <div class="wheel-pointer">▼</div>
+          <div class="wheel-center">✨</div>
+          <div class="wheel-win" id="wheelWin"></div>
+        </div>
+        <button class="btn-primary" id="btnSpin">Girar</button>
+        <div class="wheel-prize hidden" id="wheelPrize">
+          <div class="prize-card">
+            <div class="prize-emoji">�</div>
+            <div class="prize-title">Prêmio Garantido</div>
+            <div class="prize-name" id="prizeName">Desconto Especial</div>
+            <p class="prize-desc">Você desbloqueou um benefício exclusivo para começar agora.</p>
+            <div class="prize-added">✓ Adicionado ao painel</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BIG PROGRESS -->
+      <div class="big-progress-section">
+        <div class="big-progress-label">Progresso da Jornada</div>
+        <div class="big-progress-pct" id="bigProgressPct">98%</div>
+        <div class="big-progress-bar-wrap shine-pass">
+          <div class="big-progress-fill" id="bigProgressFill"></div>
+        </div>
+        <p class="big-progress-text">Você chegou até aqui.<br/>Falta apenas desbloquear o próximo nível.</p>
+      </div>
+
+      <button class="btn-primary btn-big pulse-btn" id="btnToFinal">Ver meu Resultado Final 🎉</button>
     </div>
   </section>
 
   <!-- ========== SCREEN 7 — FINAL ========== -->
   <section class="screen" id="screen7">
+    <div class="final-particles" id="finalParticles"></div>
     <div class="final-backdrop"></div>
     <div class="screen-inner final-inner">
       <div class="final-congrats">
         <div class="final-confetti-emoji">🎉</div>
-        <h1 class="final-title">Parabéns!</h1>
-        <p class="final-sub">Você concluiu sua Jornada Inicial</p>
+        <h1 class="final-title">PARABÉNS</h1>
+        <p class="final-sub">Você completou sua Jornada Inicial</p>
       </div>
 
-      <div class="final-progress-section">
-        <div class="final-pct" id="finalPct">0%</div>
-        <div class="final-bar-wrap">
-          <div class="final-bar-fill" id="finalBarFill"></div>
-        </div>
-        <p class="final-bar-label">Você está a apenas um passo de desbloquear todo o método.</p>
-      </div>
-
-      <div class="unlock-card">
-        <h3 class="unlock-title">O que será desbloqueado 🔓</h3>
-        <ul class="unlock-list">
-          <li><span class="ul-icon">🔓</span> Mais de 50 aulas em vídeo</li>
-          <li><span class="ul-icon">🔓</span> Método passo a passo</li>
-          <li><span class="ul-icon">🔓</span> Lista completa de materiais</li>
-          <li><span class="ul-icon">🔓</span> Moldes exclusivos</li>
-          <li><span class="ul-icon">🔓</span> Projetos completos</li>
-          <li><span class="ul-icon">🔓</span> Certificado de conclusão</li>
-          <li><span class="ul-icon">🔓</span> Atualizações futuras</li>
-          <li><span class="ul-icon">🔓</span> Comunidade exclusiva</li>
-          <li class="bonus-item"><span class="ul-icon">🎁</span> <strong>Bônus:</strong> Como vender suas peças e conquistar uma renda extra, caso deseje</li>
+      <div class="benefits-card">
+        <h3 class="benefits-title">Ao desbloquear sua jornada você terá acesso imediato a:</h3>
+        <ul class="benefits-list">
+          <li><span class="benefit-icon">🔓</span> Todas as aulas</li>
+          <li><span class="benefit-icon">🔓</span> Método completo passo a passo</li>
+          <li><span class="benefit-icon">🔓</span> Projetos completos</li>
+          <li><span class="benefit-icon">🔓</span> Moldes exclusivos</li>
+          <li><span class="benefit-icon">🔓</span> Certificado</li>
+          <li><span class="benefit-icon">🔓</span> Atualizações futuras</li>
+          <li><span class="benefit-icon">🔓</span> Comunidade exclusiva</li>
+          <li><span class="benefit-icon">🔓</span> Todos os bônus</li>
+          <li><span class="benefit-icon">🔓</span> Conteúdos futuros adicionados sem custo</li>
         </ul>
       </div>
 
+      <div class="urgency-box">
+        <div class="urgency-emoji">🎁</div>
+        <p class="urgency-text">Seu presente de boas-vindas ficará reservado por um período limitado enquanto esta sessão estiver ativa.</p>
+        <div class="countdown" id="countdown">09:59</div>
+      </div>
+
       <button class="btn-unlock" id="btnUnlock">
-        <span class="btn-unlock-icon">🌸</span>
+        <span class="btn-unlock-icon">✨</span>
         <span>DESBLOQUEAR MINHA JORNADA</span>
       </button>
 
@@ -410,15 +518,44 @@
     </div>
   </section>
 
-  <!-- LOCKED MODAL -->
-  <div class="modal-overlay hidden" id="lockedModal">
-    <div class="modal-box">
-      <div class="modal-emoji">🔒</div>
-      <h3 class="modal-title">Conteúdo Bloqueado</h3>
-      <p class="modal-text">Desbloqueie sua jornada para continuar.</p>
-      <button class="btn-primary" id="btnModalClose">Entendido</button>
+  <!-- MISSION PREVIEW MODAL -->
+  <div class="modal-overlay hidden" id="missionModal">
+    <div class="modal-box modal-premium">
+      <div class="modal-close" id="btnMissionClose">✕</div>
+      <div class="modal-preview-media" id="missionPreviewMedia">
+        <div class="preview-play">▶</div>
+      </div>
+      <h3 class="modal-title" id="missionModalTitle">Missão Bloqueada</h3>
+      <p class="modal-text" id="missionModalText">Continue sua jornada para desbloquear esta missão.</p>
+      <button class="btn-primary" id="btnMissionModalClose">Entendido</button>
     </div>
   </div>
+
+  <!-- ACHIEVEMENT INFO MODAL -->
+  <div class="modal-overlay hidden" id="achievementModal">
+    <div class="modal-box">
+      <div class="modal-emoji" id="achievementModalIcon">🔒</div>
+      <h3 class="modal-title" id="achievementModalTitle">Conquista</h3>
+      <p class="modal-text" id="achievementModalText">Continue sua jornada para conquistar esta medalha.</p>
+      <button class="btn-primary" id="btnAchievementClose">Entendido</button>
+    </div>
+  </div>
+
+  <!-- CHECKOUT PREP OVERLAY -->
+  <div class="checkout-overlay hidden" id="checkoutOverlay">
+    <div class="checkout-box">
+      <div class="checkout-emoji spin-slow">🧶</div>
+      <h3 class="checkout-title">Desbloqueando...</h3>
+      <div class="checkout-steps">
+        <div class="checkout-step active">Liberando conteúdos...</div>
+        <div class="checkout-step">Preparando sua conta...</div>
+        <div class="checkout-step">Abrindo checkout...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING XP BONUS (reused by JS) -->
+  <div class="floating-xp" id="floatingXp"></div>
 
   <script src="app.js"></script>
 </body>

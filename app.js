@@ -1,6 +1,6 @@
 /* ============================================
    ENCANTO EM FIO — Jornada do Crochê
-   Main Application Logic
+   Premium App Experience
    ============================================ */
 
 // ─── CHECKOUT URL ─────────────────────────────────────────────────────────────
@@ -11,11 +11,14 @@ const state = {
   xp: 0,
   maxXp: 160,
   progress: 0,
+  userName: 'Artesã',
   dream: null,
   firstPiece: null,
   reasons: [],
   time: null,
   experience: null,
+  giftOpened: false,
+  wheelSpun: false,
 };
 
 // ─── DOM REFS ─────────────────────────────────────────────────────────────────
@@ -35,13 +38,14 @@ const xpHeader       = document.getElementById('xpHeader');
 const xpBarFill      = document.getElementById('xpBarFill');
 const xpValueEl      = document.getElementById('xpValue');
 const xpLevelEl      = document.getElementById('xpLevel');
+const xpUserNameEl   = document.getElementById('xpUserName');
 const progressBarG   = document.getElementById('progressBarGlobal');
 const progressFill   = document.getElementById('progressFill');
 const xpToast        = document.getElementById('xpToast');
 const achievePopup   = document.getElementById('achievementPopup');
 const achieveTitleEl = document.getElementById('achievementTitle');
 const achieveNameEl  = document.getElementById('achievementName');
-const lockedModal    = document.getElementById('lockedModal');
+const floatingXpEl   = document.getElementById('floatingXp');
 
 // ─── CONFETTI ─────────────────────────────────────────────────────────────────
 const canvas = document.getElementById('confettiCanvas');
@@ -57,12 +61,12 @@ resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
 function spawnConfetti(n = 60) {
-  const colors = ['#F8D9E8','#E991BB','#C9A8E8','#F5EDE6','#A8D8A8','#fff'];
+  const colors = ['#F8D9E8','#E991BB','#C9A8E8','#F5EDE6','#A8D8A8','#fff','#FFD700'];
   for (let i = 0; i < n; i++) {
     confettiParticles.push({
       x: Math.random() * canvas.width,
       y: -10 - Math.random() * 60,
-      r: 5 + Math.random() * 5,
+      r: 4 + Math.random() * 6,
       d: 2 + Math.random() * 4,
       color: colors[Math.floor(Math.random() * colors.length)],
       angle: Math.random() * 360,
@@ -99,6 +103,25 @@ function animateConfetti() {
     confettiTimer = requestAnimationFrame(animateConfetti);
   } else {
     confettiTimer = null;
+  }
+}
+
+// ─── PARTICLES ────────────────────────────────────────────────────────────────
+function createParticles(containerId, count, minDelay, maxDelay) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = containerId === 'loadingParticles' ? 'loading-particle' : 'final-particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = (Math.random() * (maxDelay - minDelay) + minDelay) + 's';
+    p.style.animationDuration = (3 + Math.random() * 3) + 's';
+    if (containerId === 'loadingParticles') {
+      p.style.width = (2 + Math.random() * 4) + 'px';
+      p.style.height = p.style.width;
+    }
+    container.appendChild(p);
   }
 }
 
@@ -142,6 +165,15 @@ function showXPToast(msg) {
   xpToastTimeout = setTimeout(() => xpToast.classList.remove('show'), 2000);
 }
 
+function showFloatingXp(amount, x, y) {
+  floatingXpEl.textContent = '+' + amount + ' XP';
+  floatingXpEl.style.left = x + 'px';
+  floatingXpEl.style.top = y + 'px';
+  floatingXpEl.classList.remove('animate');
+  void floatingXpEl.offsetWidth;
+  floatingXpEl.classList.add('animate');
+}
+
 function setProgress(pct) {
   state.progress = pct;
   progressFill.style.width = pct + '%';
@@ -157,8 +189,32 @@ function showAchievement(name) {
   achieveTimeout = setTimeout(() => achievePopup.classList.remove('show'), 3000);
 }
 
+// ─── AUDIO (subtle generated tone) ────────────────────────────────────────────
+function playSoftChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const a = new AudioCtx();
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(523, a.currentTime);
+    o.frequency.exponentialRampToValueAtTime(880, a.currentTime + 0.15);
+    g.gain.setValueAtTime(0.04, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.4);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + 0.45);
+  } catch (e) {}
+}
+
 // ─── SCREEN 1 — START ─────────────────────────────────────────────────────────
 document.getElementById('btnStart').addEventListener('click', () => {
+  const nameInput = document.getElementById('visitorName');
+  if (nameInput && nameInput.value.trim()) {
+    state.userName = nameInput.value.trim();
+    xpUserNameEl.textContent = state.userName;
+    document.getElementById('profileName').textContent = state.userName;
+  }
   showTopBars();
   setProgress(0);
   spawnConfetti(30);
@@ -255,41 +311,77 @@ document.querySelectorAll('.exp-btn').forEach(btn => {
   });
 });
 
-// ─── LOADING SCREEN ───────────────────────────────────────────────────────────
-const loadingTips = [
-  'Analisando seu perfil...',
-  'Personalizando sua jornada...',
-  'Preparando seus materiais...',
-  'Montando suas missões...',
-  'Quase lá...',
-];
+// ─── LOADING / REVEAL SCREEN ─────────────────────────────────────────────────
+function typeText(element, text, speed = 40) {
+  return new Promise(resolve => {
+    element.textContent = '';
+    let i = 0;
+    const t = setInterval(() => {
+      element.textContent += text.charAt(i);
+      i++;
+      if (i >= text.length) { clearInterval(t); resolve(); }
+    }, speed);
+  });
+}
 
 function startLoading() {
+  createParticles('loadingParticles', 25, 0, 3);
+  playSoftChime();
+
   const fill = document.getElementById('loadingBarFill');
-  const tip  = document.getElementById('loadingTip');
+  const steps = document.querySelectorAll('.loading-step');
+  const title = document.getElementById('loadingTitle');
+  const tip = document.getElementById('loadingTip');
+  const revealBtn = document.getElementById('btnReveal');
+
+  title.innerHTML = 'Montando sua jornada<br/>personalizada...';
+  tip.textContent = 'Analisando seu perfil...';
+  revealBtn.classList.add('hidden');
+  steps.forEach(s => { s.classList.remove('visible', 'done'); s.textContent = ''; });
+  fill.style.width = '0%';
+
+  const stepTexts = Array.from(steps).map(s => s.dataset.text);
   let pct = 0;
-  let tipIdx = 0;
+  let stepIdx = 0;
 
   const interval = setInterval(() => {
-    pct += Math.random() * 18 + 5;
+    pct += Math.random() * 12 + 4;
     if (pct > 100) pct = 100;
     fill.style.width = pct + '%';
 
-    tipIdx = Math.min(Math.floor(pct / 22), loadingTips.length - 1);
-    tip.textContent = loadingTips[tipIdx];
+    if (stepIdx < stepTexts.length && pct >= (stepIdx + 1) * 22) {
+      const step = steps[stepIdx];
+      step.classList.add('visible');
+      typeText(step, stepTexts[stepIdx], 35).then(() => step.classList.add('done'));
+      stepIdx++;
+      tip.textContent = stepTexts[stepIdx - 1].replace('✓ ', '');
+      playSoftChime();
+    }
 
     if (pct >= 100) {
       clearInterval(interval);
       setTimeout(() => {
-        buildProfileTags();
-        addXP(20);
-        setProgress(90);
-        showAchievement('🏅 Perfil Descoberto');
-        goTo(screens.s6, 300);
+        tip.textContent = 'Sua jornada está pronta!';
+        revealBtn.classList.remove('hidden');
+        revealBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        spawnConfetti(50);
       }, 600);
     }
   }, 350);
 }
+
+document.getElementById('btnReveal').addEventListener('click', () => {
+  spawnConfetti(80);
+  buildProfileTags();
+  addXP(20);
+  setProgress(90);
+  showAchievement('🏅 Perfil Descoberto');
+  goTo(screens.s6, 300);
+  setTimeout(() => {
+    animateTimeline();
+    animateBigProgress();
+  }, 600);
+});
 
 // ─── SCREEN 2B — FIRST PIECE CHOICE ───────────────────────────────────────────
 const pieceData = {
@@ -328,13 +420,14 @@ function renderPieceOptions() {
       <img class="piece-img" src="imagens/${data.folder}/${data.prefix}${i}.jfif" alt="Modelo ${i}" />
       <div class="piece-label">Modelo ${i}</div>
     `;
-    card.addEventListener('click', () => {
+    card.addEventListener('click', e => {
       document.querySelectorAll('.piece-card').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
       state.firstPiece = card.dataset.val;
 
       addXP(10);
       setProgress(35);
+      showFloatingXp(10, e.clientX, e.clientY);
 
       const btn = document.getElementById('btnContinue2b');
       btn.classList.remove('hidden');
@@ -348,7 +441,7 @@ document.getElementById('btnContinue2b').addEventListener('click', () => {
   goTo(screens.s3);
 });
 
-// ─── SCREEN 6 — PROFILE TAGS ─────────────────────────────────────────────────
+// ─── PROFILE DATA ────────────────────────────────────────────────────────────
 const dreamLabels = {
   bolsas: 'Bolsas', amigurumis: 'Amigurumis',
   flores: 'Flores', decoracao: 'Decoração', infantil: 'Peças Infantis',
@@ -375,18 +468,126 @@ function buildProfileTags() {
   });
 }
 
-// ─── LOCKED MISSIONS ─────────────────────────────────────────────────────────
-document.querySelectorAll('.locked-mission').forEach(m => {
-  m.addEventListener('click', () => {
-    lockedModal.classList.remove('hidden');
+// ─── TIMELINE ANIMATION ─────────────────────────────────────────────────────
+function animateTimeline() {
+  const nodes = document.querySelectorAll('#evoTimeline .evo-node');
+  nodes.forEach((n, i) => {
+    n.classList.remove('unlocked', 'animated');
+    setTimeout(() => {
+      n.classList.add('unlocked', 'animated');
+    }, i * 350);
+  });
+}
+
+function animateBigProgress() {
+  const fill = document.getElementById('bigProgressFill');
+  const pctEl = document.getElementById('bigProgressPct');
+  fill.style.width = '0%';
+  pctEl.textContent = '0%';
+  setTimeout(() => {
+    fill.style.width = '98%';
+    let n = 0;
+    const t = setInterval(() => {
+      n += 2;
+      if (n >= 98) { n = 98; clearInterval(t); }
+      pctEl.textContent = n + '%';
+    }, 25);
+  }, 300);
+}
+
+// ─── MISSIONS PREVIEW ────────────────────────────────────────────────────────
+const missionModal      = document.getElementById('missionModal');
+const missionModalTitle = document.getElementById('missionModalTitle');
+const missionModalText  = document.getElementById('missionModalText');
+const missionPreviewMedia = document.getElementById('missionPreviewMedia');
+
+function openMissionModal(name) {
+  missionModalTitle.textContent = name;
+  missionModalText.textContent = 'Continue sua jornada para desbloquear esta missão.';
+  const map = {
+    'Primeira Flor': { img: 'imagens/flores/flor1.jfif', text: 'Aprenda a criar sua primeira flor em crochê passo a passo.' },
+    'Primeira Bolsa': { img: 'imagens/bolsas/bolsa1.jfif', text: 'Descubra como fazer uma bolsa completa e linda.' },
+    'Projeto Completo': { img: 'imagens/decoração/decoracao1.jfif', text: 'Seu próximo nível está esperando. Desbloqueie para ver o projeto completo.' },
+  };
+  const data = map[name] || { img: '', text: 'Continue sua jornada para desbloquear esta missão.' };
+  missionModalText.textContent = data.text;
+  if (data.img) {
+    missionPreviewMedia.innerHTML = `<img src="${data.img}" alt="${name}" /><div class="preview-play">▶</div>`;
+  } else {
+    missionPreviewMedia.innerHTML = '<div class="preview-play">▶</div>';
+  }
+  missionModal.classList.remove('hidden');
+}
+
+document.querySelectorAll('#missionsGrid .mission-card.locked').forEach(card => {
+  card.addEventListener('click', () => openMissionModal(card.dataset.name));
+});
+
+document.getElementById('btnMissionClose').addEventListener('click', () => missionModal.classList.add('hidden'));
+document.getElementById('btnMissionModalClose').addEventListener('click', () => missionModal.classList.add('hidden'));
+missionModal.addEventListener('click', e => { if (e.target === missionModal) missionModal.classList.add('hidden'); });
+
+// ─── ACHIEVEMENTS MODAL ───────────────────────────────────────────────────────
+const achievementModal      = document.getElementById('achievementModal');
+const achievementModalIcon  = document.getElementById('achievementModalIcon');
+const achievementModalTitle = document.getElementById('achievementModalTitle');
+const achievementModalText  = document.getElementById('achievementModalText');
+
+document.querySelectorAll('#achievementsGrid .achievement-badge').forEach(badge => {
+  badge.addEventListener('click', () => {
+    const name = badge.dataset.name;
+    const earned = badge.classList.contains('earned');
+    achievementModalTitle.textContent = name;
+    achievementModalIcon.textContent = earned ? badge.querySelector('.badge-icon').textContent : '🔒';
+    achievementModalText.textContent = earned
+      ? 'Conquista desbloqueada! Parabéns por alcançar este marco.'
+      : 'Continue sua jornada para conquistar esta medalha.';
+    achievementModal.classList.remove('hidden');
   });
 });
 
-document.getElementById('btnModalClose').addEventListener('click', () => {
-  lockedModal.classList.add('hidden');
+document.getElementById('btnAchievementClose').addEventListener('click', () => achievementModal.classList.add('hidden'));
+achievementModal.addEventListener('click', e => { if (e.target === achievementModal) achievementModal.classList.add('hidden'); });
+
+// ─── SURPRISE GIFT ───────────────────────────────────────────────────────────
+document.getElementById('btnOpenGift').addEventListener('click', () => {
+  if (state.giftOpened) return;
+  state.giftOpened = true;
+  document.getElementById('giftBox').classList.add('opened');
+  document.getElementById('btnOpenGift').classList.add('hidden');
+  spawnConfetti(60);
+  setTimeout(() => {
+    document.getElementById('giftReward').classList.remove('hidden');
+  }, 400);
 });
-lockedModal.addEventListener('click', e => {
-  if (e.target === lockedModal) lockedModal.classList.add('hidden');
+
+// ─── PRIZE WHEEL ─────────────────────────────────────────────────────────────
+const wheel = document.getElementById('prizeWheel');
+const wheelPrize = document.getElementById('wheelPrize');
+const wheelWin = document.getElementById('wheelWin');
+const prizeNameEl = document.getElementById('prizeName');
+const prizes = ['Aula Bônus', 'Molde Exclusivo', 'Comunidade VIP', 'Checklist Premium', 'Desconto Especial', 'Aula Bônus'];
+let wheelRotation = 0;
+
+document.getElementById('btnSpin').addEventListener('click', () => {
+  if (state.wheelSpun) return;
+  state.wheelSpun = true;
+  wheelPrize.classList.add('hidden');
+  wheelWin.classList.remove('active');
+
+  const extraSpins = 5 + Math.floor(Math.random() * 3);
+  // Sempre para no "Desconto Especial" (índice 4), o benefício previamente definido
+  const stopAngle = 90;
+  wheelRotation += extraSpins * 360 + stopAngle;
+  wheel.style.transform = `rotate(${wheelRotation}deg)`;
+
+  setTimeout(() => {
+    prizeNameEl.textContent = 'Desconto Especial';
+    wheelWin.classList.add('active');
+    wheelPrize.classList.remove('hidden');
+    spawnConfetti(60);
+    playSoftChime();
+  }, 4000);
 });
 
 // ─── TO FINAL ────────────────────────────────────────────────────────────────
@@ -395,29 +596,63 @@ document.getElementById('btnToFinal').addEventListener('click', () => {
   addXP(20);
   setProgress(100);
   goTo(screens.s7, 200);
-  setTimeout(animateFinalBar, 800);
+  setTimeout(() => {
+    createParticles('finalParticles', 30, 0, 5);
+    startCountdown();
+  }, 600);
 });
 
-function animateFinalBar() {
-  const fill = document.getElementById('finalBarFill');
-  const pctEl = document.getElementById('finalPct');
-  let n = 0;
-  const target = 92;
+// ─── COUNTDOWN ───────────────────────────────────────────────────────────────
+function startCountdown() {
+  const el = document.getElementById('countdown');
+  let total = 10 * 60; // 10 minutos
   const interval = setInterval(() => {
-    n += 2;
-    if (n >= target) { n = target; clearInterval(interval); }
-    fill.style.width = n + '%';
-    pctEl.textContent = n + '%';
-  }, 25);
+    total--;
+    const m = String(Math.floor(total / 60)).padStart(2, '0');
+    const s = String(total % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+    if (total <= 0) clearInterval(interval);
+  }, 1000);
 }
 
 // ─── CHECKOUT BUTTON ─────────────────────────────────────────────────────────
-document.getElementById('btnUnlock').addEventListener('click', () => {
+const checkoutOverlay = document.getElementById('checkoutOverlay');
+
+document.getElementById('btnUnlock').addEventListener('click', e => {
+  createRipple(e);
   spawnConfetti(100);
-  setTimeout(() => { window.location.href = CHECKOUT_URL; }, 400);
+  checkoutOverlay.classList.remove('hidden');
+
+  const steps = document.querySelectorAll('.checkout-step');
+  let step = 0;
+  const interval = setInterval(() => {
+    steps.forEach(s => s.classList.remove('active'));
+    if (step < steps.length) steps[step].classList.add('active');
+    step++;
+    if (step > steps.length) {
+      clearInterval(interval);
+      setTimeout(() => { window.location.href = CHECKOUT_URL; }, 300);
+    }
+  }, 700);
 });
+
+function createRipple(e) {
+  const btn = e.currentTarget;
+  const circle = document.createElement('span');
+  circle.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  circle.style.width = circle.style.height = size + 'px';
+  circle.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  circle.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  btn.appendChild(circle);
+  setTimeout(() => circle.remove(), 600);
+}
 
 // ─── KEYBOARD (accessibility) ─────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') lockedModal.classList.add('hidden');
+  if (e.key === 'Escape') {
+    missionModal.classList.add('hidden');
+    achievementModal.classList.add('hidden');
+  }
 });
