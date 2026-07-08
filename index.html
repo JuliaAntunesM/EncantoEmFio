@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jornada do Crochê ✨</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- XP BAR (shown from screen 2 onward) -->
+  <div class="xp-header" id="xpHeader">
+    <div class="xp-level">Nível <span id="xpLevel">1</span></div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-value"><span id="xpValue">0</span> XP</div>
+  </div>
+
+  <!-- GLOBAL PROGRESS BAR -->
+  <div class="progress-bar-global" id="progressBarGlobal">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- XP TOAST -->
+  <div class="xp-toast" id="xpToast"></div>
+
+  <!-- ACHIEVEMENT POPUP -->
+  <div class="achievement-popup" id="achievementPopup">
+    <div class="achievement-icon-big">🏅</div>
+    <div class="achievement-title" id="achievementTitle">Conquista Desbloqueada!</div>
+    <div class="achievement-name" id="achievementName"></div>
+  </div>
+
+  <!-- ========== SCREEN 1 ========== -->
+  <section class="screen active" id="screen1">
+    <div class="screen-inner s1-inner">
+      <div class="s1-deco">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+      </div>
+      <div class="s1-emoji float-anim">🌸</div>
+      <h1 class="s1-title">Bem-vinda à<br/><span class="highlight">Jornada do Crochê</span></h1>
+      <p class="s1-sub">Descubra como qualquer pessoa pode aprender crochê do zero, mesmo sem experiência.</p>
+      <p class="s1-desc">Você está prestes a iniciar uma pequena jornada interativa.</p>
+      <button class="btn-primary pulse-btn" id="btnStart">
+        <span>COMEÇAR MISSÃO</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      <div class="s1-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 2 ========== -->
+  <section class="screen" id="screen2">
+    <div class="screen-inner">
+      <div class="screen-top-label">Missão 1 de 5</div>
+      <h2 class="screen-title">O que você mais sonha<br/>em criar? ✨</h2>
+      <p class="screen-sub">Escolha uma opção para começar</p>
+      <div class="cards-grid" id="dreamCards">
+        <div class="choice-card" data-val="bolsas">
+          <div class="card-emoji">👜</div>
+          <div class="card-label">Bolsas</div>
+        </div>
+        <div class="choice-card" data-val="amigurumis">
+          <div class="card-emoji">🧸</div>
+          <div class="card-label">Amigurumis</div>
+        </div>
+        <div class="choice-card" data-val="flores">
+          <div class="card-emoji">🌸</div>
+          <div class="card-label">Flores</div>
+        </div>
+        <div class="choice-card" data-val="decoracao">
+          <div class="card-emoji">🏡</div>
+          <div class="card-label">Decoração</div>
+        </div>
+        <div class="choice-card wide-card" data-val="infantil">
+          <div class="card-emoji">👶</div>
+          <div class="card-label">Peças Infantis</div>
+        </div>
+      </div>
+      <button class="btn-primary btn-continue hidden" id="btnContinue2">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 3 ========== -->
+  <section class="screen" id="screen3">
+    <div class="screen-inner">
+      <div class="screen-top-label">Missão 2 de 5</div>
+      <h2 class="screen-title">Por que você quer<br/>aprender crochê? 💭</h2>
+      <p class="screen-sub">Pode ser mais de um motivo</p>
+      <div class="cards-list" id="reasonCards">
+        <div class="choice-card list-card" data-val="relaxar">
+          <div class="card-emoji">❤️</div>
+          <div class="card-label">Relaxar</div>
+        </div>
+        <div class="choice-card list-card" data-val="presentes">
+          <div class="card-emoji">🎁</div>
+          <div class="card-label">Fazer presentes</div>
+        </div>
+        <div class="choice-card list-card" data-val="aprender">
+          <div class="card-emoji">✨</div>
+          <div class="card-label">Aprender algo novo</div>
+        </div>
+        <div class="choice-card list-card" data-val="decorar">
+          <div class="card-emoji">🏡</div>
+          <div class="card-label">Decorar minha casa</div>
+        </div>
+        <div class="choice-card list-card" data-val="vontade">
+          <div class="card-emoji">💝</div>
+          <div class="card-label">Sempre tive vontade</div>
+        </div>
+        <div class="choice-card list-card" data-val="vender">
+          <div class="card-emoji">💰</div>
+          <div class="card-label">Talvez vender algumas peças no futuro</div>
+        </div>
+      </div>
+      <button class="btn-primary btn-continue hidden" id="btnContinue3">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 4 ========== -->
+  <section class="screen" id="screen4">
+    <div class="screen-inner">
+      <div class="screen-top-label">Missão 3 de 5</div>
+      <h2 class="screen-title">Quanto tempo você conseguiria<br/>praticar por dia? ⏱️</h2>
+      <p class="screen-sub">Escolha o que funciona melhor para você</p>
+      <div class="time-options" id="timeOptions">
+        <button class="time-btn" data-val="10">
+          <div class="time-icon">☕</div>
+          <div class="time-label">10 minutos</div>
+          <div class="time-desc">Uma xícara de café</div>
+        </button>
+        <button class="time-btn" data-val="20">
+          <div class="time-icon">🌤️</div>
+          <div class="time-label">20 minutos</div>
+          <div class="time-desc">Ideal para iniciantes</div>
+        </button>
+        <button class="time-btn" data-val="30">
+          <div class="time-icon">🌸</div>
+          <div class="time-label">30 minutos</div>
+          <div class="time-desc">Ótimo ritmo de aprendizado</div>
+        </button>
+        <button class="time-btn" data-val="60">
+          <div class="time-icon">⭐</div>
+          <div class="time-label">1 hora</div>
+          <div class="time-desc">Evolução acelerada</div>
+        </button>
+      </div>
+      <div class="feedback-box hidden" id="feedbackTime">
+        <div class="feedback-emoji">🎉</div>
+        <div class="feedback-text"><strong>Excelente!</strong><br/>Mesmo poucos minutos por dia já fazem toda a diferença.</div>
+      </div>
+      <button class="btn-primary btn-continue hidden" id="btnContinue4">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 5 ========== -->
+  <section class="screen" id="screen5">
+    <div class="screen-inner">
+      <div class="screen-top-label">Missão 4 de 5</div>
+      <h2 class="screen-title">Você já tentou aprender<br/>crochê antes? 🧶</h2>
+      <p class="screen-sub">Seja honesta, não tem resposta errada!</p>
+      <div class="exp-options" id="expOptions">
+        <button class="exp-btn" data-val="nunca">
+          <div class="exp-emoji">🌱</div>
+          <div class="exp-info">
+            <div class="exp-label">Nunca</div>
+            <div class="exp-desc">Sou completamente iniciante</div>
+          </div>
+        </button>
+        <button class="exp-btn" data-val="tentei">
+          <div class="exp-emoji">🧶</div>
+          <div class="exp-info">
+            <div class="exp-label">Já tentei</div>
+            <div class="exp-desc">Mas não consegui avançar muito</div>
+          </div>
+        </button>
+        <button class="exp-btn" data-val="basico">
+          <div class="exp-emoji">✂️</div>
+          <div class="exp-info">
+            <div class="exp-label">Sei apenas o básico</div>
+            <div class="exp-desc">Conheço alguns pontos simples</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOADING SCREEN (between 5 and 6) -->
+  <section class="screen" id="screenLoading">
+    <div class="screen-inner loading-inner">
+      <div class="loading-emoji spin-slow">🧶</div>
+      <h2 class="loading-title">Montando sua jornada<br/>personalizada...</h2>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar-fill" id="loadingBarFill"></div>
+      </div>
+      <p class="loading-tip" id="loadingTip">Analisando seu perfil...</p>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 6 ========== -->
+  <section class="screen" id="screen6">
+    <div class="screen-inner screen6-inner">
+      <!-- PROFILE CARD -->
+      <div class="profile-card">
+        <div class="profile-badge">🏅</div>
+        <h3 class="profile-title">Seu Perfil</h3>
+        <p class="profile-text">Você possui um <strong>excelente perfil</strong> para aprender crochê. Com dedicação e um passo de cada vez, você poderá criar peças lindas mesmo começando do zero.</p>
+        <div class="profile-tags" id="profileTags"></div>
+      </div>
+
+      <!-- EVOLUTION MAP -->
+      <div class="evo-section">
+        <h3 class="evo-title">Sua Jornada de Evolução 🗺️</h3>
+        <div class="evo-map">
+          <div class="evo-step unlocked">
+            <div class="evo-icon">🌱</div>
+            <div class="evo-label">Conhecendo os materiais</div>
+          </div>
+          <div class="evo-arrow">↓</div>
+          <div class="evo-step unlocked">
+            <div class="evo-icon">🧶</div>
+            <div class="evo-label">Primeiros pontos</div>
+          </div>
+          <div class="evo-arrow">↓</div>
+          <div class="evo-step locked">
+            <div class="evo-icon">🌸</div>
+            <div class="evo-label">Primeira flor</div>
+          </div>
+          <div class="evo-arrow">↓</div>
+          <div class="evo-step locked">
+            <div class="evo-icon">👜</div>
+            <div class="evo-label">Primeira bolsa</div>
+          </div>
+          <div class="evo-arrow">↓</div>
+          <div class="evo-step locked">
+            <div class="evo-icon">🏡</div>
+            <div class="evo-label">Projeto completo</div>
+          </div>
+          <div class="evo-arrow">↓</div>
+          <div class="evo-step locked">
+            <div class="evo-icon">⭐</div>
+            <div class="evo-label">Técnicas avançadas</div>
+          </div>
+          <div class="evo-arrow">↓</div>
+          <div class="evo-step bonus-step locked">
+            <div class="evo-icon">🎁</div>
+            <div class="evo-label">BÔNUS: Como vender suas peças</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MISSIONS -->
+      <div class="missions-section">
+        <h3 class="missions-title">Missões 🎮</h3>
+        <div class="missions-list">
+          <div class="mission done">
+            <div class="mission-icon">✔️</div>
+            <div class="mission-info">
+              <div class="mission-name">Escolha do material</div>
+              <div class="mission-status">Concluída</div>
+            </div>
+            <div class="mission-xp">+20 XP</div>
+          </div>
+          <div class="mission done">
+            <div class="mission-icon">✔️</div>
+            <div class="mission-info">
+              <div class="mission-name">Primeiros Pontos</div>
+              <div class="mission-status">Concluída</div>
+            </div>
+            <div class="mission-xp">+20 XP</div>
+          </div>
+          <div class="mission locked-mission" data-name="Primeira Flor">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">Primeira Flor</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+          <div class="mission locked-mission" data-name="Primeira Bolsa">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">Primeira Bolsa</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+          <div class="mission locked-mission" data-name="Acabamentos">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">Acabamentos</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+          <div class="mission locked-mission" data-name="Projetos Completos">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">Projetos Completos</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+          <div class="mission locked-mission" data-name="Certificado">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">Certificado</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+          <div class="mission locked-mission" data-name="Comunidade">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">Comunidade</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+          <div class="mission locked-mission bonus-mission" data-name="Bônus: Renda Extra">
+            <div class="mission-icon">🔒</div>
+            <div class="mission-info">
+              <div class="mission-name">🎁 Bônus: Renda Extra</div>
+              <div class="mission-status">Bloqueada</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="achievements-section">
+        <h3 class="achievements-title">Conquistas 🏆</h3>
+        <div class="achievements-grid" id="achievementsGrid">
+          <div class="achievement-badge earned">
+            <div class="badge-icon">🏅</div>
+            <div class="badge-name">Primeira Escolha</div>
+          </div>
+          <div class="achievement-badge earned">
+            <div class="badge-icon">🏅</div>
+            <div class="badge-name">Objetivo Definido</div>
+          </div>
+          <div class="achievement-badge earned">
+            <div class="badge-icon">🏅</div>
+            <div class="badge-name">Perfil Descoberto</div>
+          </div>
+          <div class="achievement-badge locked-badge">
+            <div class="badge-icon">🔒</div>
+            <div class="badge-name">Próxima Nível</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-big" id="btnToFinal">Ver meu Resultado Final 🎉</button>
+    </div>
+  </section>
+
+  <!-- ========== SCREEN 7 — FINAL ========== -->
+  <section class="screen" id="screen7">
+    <div class="final-backdrop"></div>
+    <div class="screen-inner final-inner">
+      <div class="final-congrats">
+        <div class="final-confetti-emoji">🎉</div>
+        <h1 class="final-title">Parabéns!</h1>
+        <p class="final-sub">Você concluiu sua Jornada Inicial</p>
+      </div>
+
+      <div class="final-progress-section">
+        <div class="final-pct" id="finalPct">0%</div>
+        <div class="final-bar-wrap">
+          <div class="final-bar-fill" id="finalBarFill"></div>
+        </div>
+        <p class="final-bar-label">Você está a apenas um passo de desbloquear todo o método.</p>
+      </div>
+
+      <div class="unlock-card">
+        <h3 class="unlock-title">O que será desbloqueado 🔓</h3>
+        <ul class="unlock-list">
+          <li><span class="ul-icon">🔓</span> Mais de 50 aulas em vídeo</li>
+          <li><span class="ul-icon">🔓</span> Método passo a passo</li>
+          <li><span class="ul-icon">🔓</span> Lista completa de materiais</li>
+          <li><span class="ul-icon">🔓</span> Moldes exclusivos</li>
+          <li><span class="ul-icon">🔓</span> Projetos completos</li>
+          <li><span class="ul-icon">🔓</span> Certificado de conclusão</li>
+          <li><span class="ul-icon">🔓</span> Atualizações futuras</li>
+          <li><span class="ul-icon">🔓</span> Comunidade exclusiva</li>
+          <li class="bonus-item"><span class="ul-icon">🎁</span> <strong>Bônus:</strong> Como vender suas peças e conquistar uma renda extra, caso deseje</li>
+        </ul>
+      </div>
+
+      <button class="btn-unlock" id="btnUnlock">
+        <span class="btn-unlock-icon">🌸</span>
+        <span>DESBLOQUEAR MINHA JORNADA</span>
+      </button>
+
+      <p class="final-footer">Acesso imediato · Método completo · Suporte garantido</p>
+    </div>
+  </section>
+
+  <!-- LOCKED MODAL -->
+  <div class="modal-overlay hidden" id="lockedModal">
+    <div class="modal-box">
+      <div class="modal-emoji">🔒</div>
+      <h3 class="modal-title">Conteúdo Bloqueado</h3>
+      <p class="modal-text">Desbloqueie sua jornada para continuar.</p>
+      <button class="btn-primary" id="btnModalClose">Entendido</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
